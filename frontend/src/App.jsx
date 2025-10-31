@@ -1,0 +1,121 @@
+import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import CrearEvento from "./pages/CrearEvento";
+import EditarEvento from "./pages/EditarEvento";
+import DetalleEvento from "./pages/DetalleEvento";
+import Checkout from "./pages/Checkout";
+import Confirmacion from "./pages/Confirmacion";
+import MisCompras from "./pages/MisCompras";
+import AdminEventos from "./pages/AdminEventos";
+
+function App() {
+  const { usuario, estaAutenticado, esAdmin, esUsuario, logout } = useAuth();
+
+  return (
+    <BrowserRouter>
+      <div className="min-h-screen bg-gray-50">
+        {/* Barra de navegación */}
+        <nav className="bg-red-600 text-white shadow-lg">
+          <div className="container mx-auto p-4 flex justify-between items-center">
+            <Link
+              to="/"
+              className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
+            >
+              <img src="/iconoPeru.png" alt="PeruFest" className="h-10 w-10" />
+              <span className="text-2xl font-bold">PeruFest</span>
+            </Link>
+
+            <div className="flex items-center space-x-4">
+              <Link to="/" className="hover:text-red-200">
+                Eventos
+              </Link>
+
+              {estaAutenticado ? (
+                <>
+                  {esAdmin && (
+                    <>
+                      <Link to="/admin/eventos" className="hover:text-red-200">
+                        Panel Admin
+                      </Link>
+                      <Link
+                        to="/admin/crear-evento"
+                        className="hover:text-red-200"
+                      >
+                        Crear Evento
+                      </Link>
+                    </>
+                  )}
+
+                  {esUsuario && (
+                    <Link to="/mis-compras" className="hover:text-red-200">
+                      Mis Entradas
+                    </Link>
+                  )}
+
+                  <span className="text-red-200">
+                    Hola, {usuario?.nombre} {esAdmin && "(Admin)"}
+                  </span>
+
+                  <button
+                    onClick={logout}
+                    className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50"
+                  >
+                    Cerrar Sesión
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50"
+                >
+                  Iniciar Sesión
+                </Link>
+              )}
+            </div>
+          </div>
+        </nav>
+
+        {/* Rutas */}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/evento/:id" element={<DetalleEvento />} />
+
+          {/* Rutas de compra */}
+          <Route
+            path="/checkout/:id"
+            element={esUsuario ? <Checkout /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/confirmacion/:id"
+            element={esUsuario ? <Confirmacion /> : <Navigate to="/login" />}
+          />
+
+          {/* Rutas de usuario */}
+          <Route
+            path="/mis-compras"
+            element={esUsuario ? <MisCompras /> : <Navigate to="/login" />}
+          />
+
+          {/* Rutas de admin */}
+          <Route
+            path="/admin/eventos"
+            element={esAdmin ? <AdminEventos /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/admin/crear-evento"
+            element={esAdmin ? <CrearEvento /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/admin/editar-evento/:id"
+            element={esAdmin ? <EditarEvento /> : <Navigate to="/login" />}
+          />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
+}
+
+export default App;
