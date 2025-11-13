@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import Carrusel from "../components/Carrusel";
 
 function Home() {
   const [eventos, setEventos] = useState([]);
@@ -65,12 +66,14 @@ function Home() {
     <div className="container mx-auto p-8">
       {/* Header con branding PeruFest */}
       <div className="text-center mb-12">
-        <h1 className="text-6xl font-bold text-gray-900 mb-3">🎉 PeruFest</h1>
+        <h1 className="text-6xl font-bold text-gray-900 mb-3"> PeruFest</h1>
         <p className="text-2xl text-gray-600 mb-4">
           Los mejores eventos de Perú en un solo lugar
         </p>
         <div className="h-1 w-32 bg-red-600 mx-auto rounded-full"></div>
       </div>
+
+      <Carrusel />
 
       <h2 className="text-3xl font-bold text-gray-800 mb-6">
         Próximos Eventos
@@ -145,33 +148,42 @@ function Home() {
                 <div className="text-gray-600 text-sm mb-4">
                   <p>📅 {formatearFecha(evento.fecha)}</p>
                   <p>📍 {evento.lugar}</p>
+
                   <p
                     className={`mt-2 ${
-                      evento.disponibles === 0
+                      evento.disponiblesGeneral + evento.disponiblesVIP === 0
                         ? "text-red-600 font-semibold"
-                        : evento.disponibles < 10
+                        : evento.disponiblesGeneral + evento.disponiblesVIP < 20
                         ? "text-orange-600 font-semibold"
                         : "text-gray-500"
                     }`}
                   >
-                    {evento.disponibles === 0
+                    {evento.disponiblesGeneral + evento.disponiblesVIP === 0
                       ? "Sin entradas disponibles"
-                      : `${evento.disponibles} entradas disponibles`}
+                      : `${
+                          evento.disponiblesGeneral + evento.disponiblesVIP
+                        } entradas disponibles`}
                   </p>
                 </div>
+
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-gray-800">
-                    S/ {evento.precio}
-                  </span>
+                  <div className="text-left">
+                    <p className="text-sm text-gray-600">Desde</p>
+                    <span className="text-2xl font-bold text-gray-800">
+                      S/ {Math.min(evento.precioGeneral, evento.precioVIP)}
+                    </span>
+                  </div>
                   <Link
                     to={`/evento/${evento._id}`}
                     className={`px-4 py-2 rounded-lg transition-colors ${
-                      evento.disponibles === 0
+                      evento.disponiblesGeneral + evento.disponiblesVIP === 0
                         ? "bg-gray-400 text-white cursor-not-allowed"
                         : "bg-red-600 text-white hover:bg-red-700"
                     }`}
                   >
-                    {evento.disponibles === 0 ? "Agotado" : "Ver Detalles"}
+                    {evento.disponiblesGeneral + evento.disponiblesVIP === 0
+                      ? "Agotado"
+                      : "Ver Detalles"}
                   </Link>
                 </div>
               </div>

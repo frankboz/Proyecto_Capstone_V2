@@ -6,10 +6,13 @@ function CrearEvento() {
     nombre: "",
     fecha: "",
     lugar: "",
-    precio: "",
-    capacidad: "",
+    precioGeneral: "",
+    precioVIP: "",
+    capacidadGeneral: "",
+    capacidadVIP: "",
     descripcion: "",
     imagen: "",
+    imagenMapa: "",
   });
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -56,7 +59,7 @@ function CrearEvento() {
   };
 
   return (
-    <div className="container mx-auto p-8 max-w-3xl">
+    <div className="container mx-auto p-8 max-w-4xl">
       <h2 className="text-3xl font-bold text-gray-800 mb-6">
         Crear Nuevo Evento
       </h2>
@@ -116,45 +119,88 @@ function CrearEvento() {
             </div>
           </div>
 
-          {/* Precio y Capacidad */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-gray-700 font-semibold mb-2">
-                Precio (S/) *
-              </label>
-              <input
-                type="number"
-                name="precio"
-                value={evento.precio}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="50"
-                min="0"
-                step="0.01"
-                required
-              />
+          {/* Sección: Zona General */}
+          <div className="border-2 border-blue-300 rounded-lg p-4 bg-blue-50">
+            <h3 className="text-xl font-bold text-blue-800 mb-4">
+              🎫 Zona General
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-gray-700 font-semibold mb-2">
+                  Precio General (S/) *
+                </label>
+                <input
+                  type="number"
+                  name="precioGeneral"
+                  value={evento.precioGeneral}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  placeholder="50"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-gray-700 font-semibold mb-2">
+                  Capacidad General *
+                </label>
+                <input
+                  type="number"
+                  name="capacidadGeneral"
+                  value={evento.capacidadGeneral}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  placeholder="500"
+                  min="1"
+                  required
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-gray-700 font-semibold mb-2">
-                Capacidad Total *
-              </label>
-              <input
-                type="number"
-                name="capacidad"
-                value={evento.capacidad}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="100"
-                min="1"
-                required
-              />
+          </div>
+
+          {/* Sección: Zona VIP */}
+          <div className="border-2 border-red-300 rounded-lg p-4 bg-red-50">
+            <h3 className="text-xl font-bold text-red-800 mb-4">⭐ Zona VIP</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-gray-700 font-semibold mb-2">
+                  Precio VIP (S/) *
+                </label>
+                <input
+                  type="number"
+                  name="precioVIP"
+                  value={evento.precioVIP}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  placeholder="150"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-gray-700 font-semibold mb-2">
+                  Capacidad VIP *
+                </label>
+                <input
+                  type="number"
+                  name="capacidadVIP"
+                  value={evento.capacidadVIP}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  placeholder="100"
+                  min="1"
+                  required
+                />
+              </div>
             </div>
           </div>
 
           {/* URL de Imagen */}
           <div>
             <label className="block text-gray-700 font-semibold mb-2">
-              URL de la Imagen
+              URL de la Imagen del Evento
             </label>
             <input
               type="url"

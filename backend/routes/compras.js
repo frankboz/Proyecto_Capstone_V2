@@ -19,12 +19,13 @@ router.get("/mis-compras", verificarToken, async (req, res) => {
   }
 });
 
-// Crear una nueva compra CON DATOS PERSONALES
+// Crear una nueva compra CON ZONA
 router.post("/", verificarToken, async (req, res) => {
   try {
     const {
       eventoId,
       cantidad,
+      zona, // NUEVO
       nombreComprador,
       dniComprador,
       emailComprador,
@@ -44,27 +45,37 @@ router.post("/", verificarToken, async (req, res) => {
         .json({ mensaje: "Todos los datos del comprador son requeridos" });
     }
 
+    // Validar zona
+    if (!zona || !["General", "VIP"].includes(zona)) {
+      return res
+        .status(400)
+        .json({ mensaje: 'Zona inválida. Debe ser "General" o "VIP"' });
+    }
+
     // Verificar que el evento existe
     const evento = await Evento.findById(eventoId);
     if (!evento) {
       return res.status(404).json({ mensaje: "Evento no encontrado" });
     }
 
-    // Verificar que hay entradas disponibles
-    if (evento.disponibles < cantidad) {
+    // Verificar disponibilidad según la zona
+    const disponibles =
+      zona === "General" ? evento.disponiblesGeneral : evento.disponiblesVIP;
+    const precio = zona === "General" ? evento.precioGeneral : evento.precioVIP;
+
+    if (disponibles < cantidad) {
       return res.status(400).json({
-        mensaje: `Solo hay ${evento.disponibles} entradas disponibles`,
+        mensaje: `Solo hay ${disponibles} entradas ${zona} disponibles`,
       });
     }
 
-    // Verificar que la cantidad sea válida
     if (cantidad < 1) {
       return res
         .status(400)
         .json({ mensaje: "La cantidad debe ser al menos 1" });
     }
 
-    // Generar código único de compra
+    // Generar código único
     const codigoCompra =
       "TKT-" +
       Date.now() +
@@ -72,7 +83,7 @@ router.post("/", verificarToken, async (req, res) => {
       Math.random().toString(36).substr(2, 9).toUpperCase();
 
     // Calcular precio total
-    const precioTotal = evento.precio * cantidad;
+    const precioTotal = precio * cantidad;
 
     // Crear la compra
     const nuevaCompra = new Compra({
@@ -81,8 +92,9 @@ router.post("/", verificarToken, async (req, res) => {
       nombreEvento: evento.nombre,
       fechaEvento: evento.fecha,
       lugarEvento: evento.lugar,
+      zona, // NUEVO
       cantidad,
-      precioUnitario: evento.precio,
+      precioUnitario: precio,
       precioTotal,
       nombreComprador,
       dniComprador,
@@ -90,13 +102,17 @@ router.post("/", verificarToken, async (req, res) => {
       telefonoComprador,
       ultimos4Digitos: ultimos4Digitos || "****",
       codigoCompra,
-      codigoQR: codigoCompra, // El código QR será el mismo que el código de compra
+      codigoQR: codigoCompra,
     });
 
     await nuevaCompra.save();
 
-    // Actualizar cantidad disponible del evento
-    evento.disponibles -= cantidad;
+    // Actualizar disponibles según zona
+    if (zona === "General") {
+      evento.disponiblesGeneral -= cantidad;
+    } else {
+      evento.disponiblesVIP -= cantidad;
+    }
     await evento.save();
 
     res.status(201).json({
@@ -120,7 +136,6 @@ router.get("/:id", verificarToken, async (req, res) => {
       return res.status(404).json({ mensaje: "Compra no encontrada" });
     }
 
-    // Verificar que la compra pertenece al usuario
     if (compra.usuario.toString() !== req.usuario.id) {
       return res
         .status(403)
@@ -135,7 +150,7 @@ router.get("/:id", verificarToken, async (req, res) => {
   }
 });
 
-// Cancelar una compra (devolver entradas)
+// Cancelar una compra
 router.delete("/:id", verificarToken, async (req, res) => {
   try {
     const compra = await Compra.findById(req.params.id);
@@ -144,26 +159,27 @@ router.delete("/:id", verificarToken, async (req, res) => {
       return res.status(404).json({ mensaje: "Compra no encontrada" });
     }
 
-    // Verificar que la compra pertenece al usuario
     if (compra.usuario.toString() !== req.usuario.id) {
       return res
         .status(403)
         .json({ mensaje: "No tienes permiso para cancelar esta compra" });
     }
 
-    // Verificar que la compra no esté ya cancelada
     if (compra.estado === "cancelada") {
       return res.status(400).json({ mensaje: "Esta compra ya está cancelada" });
     }
 
-    // Devolver entradas al evento
+    // Devolver entradas al evento según zona
     const evento = await Evento.findById(compra.evento);
     if (evento) {
-      evento.disponibles += compra.cantidad;
+      if (compra.zona === "General") {
+        evento.disponiblesGeneral += compra.cantidad;
+      } else {
+        evento.disponiblesVIP += compra.cantidad;
+      }
       await evento.save();
     }
 
-    // Marcar compra como cancelada
     compra.estado = "cancelada";
     await compra.save();
 

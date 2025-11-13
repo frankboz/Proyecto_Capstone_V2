@@ -13,15 +13,30 @@ const eventoSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  precio: {
+  // Precios por zona
+  precioGeneral: {
     type: Number,
     required: true,
   },
-  capacidad: {
+  precioVIP: {
     type: Number,
     required: true,
   },
-  disponibles: {
+  // Capacidad por zona
+  capacidadGeneral: {
+    type: Number,
+    required: true,
+  },
+  capacidadVIP: {
+    type: Number,
+    required: true,
+  },
+  // Disponibles por zona
+  disponiblesGeneral: {
+    type: Number,
+    required: true,
+  },
+  disponiblesVIP: {
     type: Number,
     required: true,
   },
@@ -33,6 +48,11 @@ const eventoSchema = new mongoose.Schema({
     type: String,
     default:
       "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=500",
+  },
+  // Imagen del mapa del escenario
+  imagenMapa: {
+    type: String,
+    default: "",
   },
   creadoPor: {
     type: mongoose.Schema.Types.ObjectId,

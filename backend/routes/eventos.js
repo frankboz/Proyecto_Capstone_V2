@@ -33,20 +33,34 @@ router.get("/:id", async (req, res) => {
 // Crear un nuevo evento (SOLO ADMIN)
 router.post("/", verificarToken, verificarAdmin, async (req, res) => {
   try {
-    const { nombre, fecha, lugar, precio, capacidad, descripcion, imagen } =
-      req.body;
+    const {
+      nombre,
+      fecha,
+      lugar,
+      precioGeneral,
+      precioVIP,
+      capacidadGeneral,
+      capacidadVIP,
+      descripcion,
+      imagen,
+      imagenMapa,
+    } = req.body;
 
     const nuevoEvento = new Evento({
       nombre,
       fecha,
       lugar,
-      precio,
-      capacidad,
-      disponibles: capacidad,
+      precioGeneral,
+      precioVIP,
+      capacidadGeneral,
+      capacidadVIP,
+      disponiblesGeneral: capacidadGeneral,
+      disponiblesVIP: capacidadVIP,
       descripcion,
       imagen:
         imagen ||
         "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=500",
+      imagenMapa: imagenMapa || "",
       creadoPor: req.usuario.id,
     });
 
@@ -68,26 +82,51 @@ router.put("/:id", verificarToken, verificarAdmin, async (req, res) => {
       return res.status(404).json({ mensaje: "Evento no encontrado" });
     }
 
-    const { nombre, fecha, lugar, precio, capacidad, descripcion, imagen } =
-      req.body;
+    const {
+      nombre,
+      fecha,
+      lugar,
+      precioGeneral,
+      precioVIP,
+      capacidadGeneral,
+      capacidadVIP,
+      descripcion,
+      imagen,
+      imagenMapa,
+    } = req.body;
 
-    // Actualizar campos
+    // Actualizar campos básicos
     evento.nombre = nombre || evento.nombre;
     evento.fecha = fecha || evento.fecha;
     evento.lugar = lugar || evento.lugar;
-    evento.precio = precio || evento.precio;
+    evento.precioGeneral = precioGeneral || evento.precioGeneral;
+    evento.precioVIP = precioVIP || evento.precioVIP;
     evento.descripcion = descripcion || evento.descripcion;
     evento.imagen = imagen || evento.imagen;
+    evento.imagenMapa = imagenMapa || evento.imagenMapa;
 
-    // Si se cambia la capacidad, ajustar disponibles
-    if (capacidad) {
-      const vendidas = evento.capacidad - evento.disponibles;
-      if (capacidad >= vendidas) {
-        evento.capacidad = capacidad;
-        evento.disponibles = capacidad - vendidas;
+    // Actualizar capacidades si se proporcionan
+    if (capacidadGeneral) {
+      const vendidasGeneral =
+        evento.capacidadGeneral - evento.disponiblesGeneral;
+      if (capacidadGeneral >= vendidasGeneral) {
+        evento.capacidadGeneral = capacidadGeneral;
+        evento.disponiblesGeneral = capacidadGeneral - vendidasGeneral;
       } else {
         return res.status(400).json({
-          mensaje: `No puedes reducir la capacidad por debajo de ${vendidas} (entradas ya vendidas)`,
+          mensaje: `Capacidad General: No puedes reducir por debajo de ${vendidasGeneral} (entradas ya vendidas)`,
+        });
+      }
+    }
+
+    if (capacidadVIP) {
+      const vendidasVIP = evento.capacidadVIP - evento.disponiblesVIP;
+      if (capacidadVIP >= vendidasVIP) {
+        evento.capacidadVIP = capacidadVIP;
+        evento.disponiblesVIP = capacidadVIP - vendidasVIP;
+      } else {
+        return res.status(400).json({
+          mensaje: `Capacidad VIP: No puedes reducir por debajo de ${vendidasVIP} (entradas ya vendidas)`,
         });
       }
     }
@@ -110,11 +149,14 @@ router.delete("/:id", verificarToken, verificarAdmin, async (req, res) => {
       return res.status(404).json({ mensaje: "Evento no encontrado" });
     }
 
-    // Verificar si hay entradas vendidas
-    const entradasVendidas = evento.capacidad - evento.disponibles;
-    if (entradasVendidas > 0) {
+    // Verificar si hay entradas vendidas en cualquier zona
+    const vendidasGeneral = evento.capacidadGeneral - evento.disponiblesGeneral;
+    const vendidasVIP = evento.capacidadVIP - evento.disponiblesVIP;
+    const totalVendidas = vendidasGeneral + vendidasVIP;
+
+    if (totalVendidas > 0) {
       return res.status(400).json({
-        mensaje: `No puedes eliminar este evento porque ya se vendieron ${entradasVendidas} entradas`,
+        mensaje: `No puedes eliminar este evento porque ya se vendieron ${totalVendidas} entradas (${vendidasGeneral} General, ${vendidasVIP} VIP)`,
       });
     }
 

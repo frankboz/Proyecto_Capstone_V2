@@ -8,6 +8,7 @@ function Checkout() {
   const navigate = useNavigate();
   const { estaAutenticado } = useAuth();
 
+  const [zona, setZona] = useState("General");
   const [evento, setEvento] = useState(null);
   const [cantidad, setCantidad] = useState(1);
   const [cargando, setCargando] = useState(true);
@@ -29,9 +30,16 @@ function Checkout() {
     }
 
     const cantidadGuardada = localStorage.getItem("cantidadCompra");
+    const zonaGuardada = localStorage.getItem("zonaCompra");
+
     if (cantidadGuardada) {
       setCantidad(parseInt(cantidadGuardada));
       localStorage.removeItem("cantidadCompra");
+    }
+
+    if (zonaGuardada) {
+      setZona(zonaGuardada);
+      localStorage.removeItem("zonaCompra");
     }
 
     const cargarEvento = async () => {
@@ -78,6 +86,7 @@ function Checkout() {
         body: JSON.stringify({
           eventoId: id,
           cantidad: cantidad,
+          zona: zona, // NUEVO
           ...datosComprador,
           ultimos4Digitos,
         }),
@@ -86,7 +95,6 @@ function Checkout() {
       const data = await response.json();
 
       if (response.ok) {
-        // Redirigir a página de confirmación
         navigate(`/confirmacion/${data.compra._id}`);
       } else {
         setError(data.mensaje || "Error al procesar la compra");
@@ -129,7 +137,11 @@ function Checkout() {
     );
   }
 
-  const total = evento.precio * cantidad;
+  const precio =
+    zona === "General"
+      ? evento.precioGeneral || evento.precio || 0
+      : evento.precioVIP || (evento.precio ? evento.precio * 2 : 0) || 0;
+  const total = precio * cantidad;
 
   return (
     <div className="container mx-auto p-8">
@@ -232,6 +244,13 @@ function Checkout() {
                 Resumen de Compra
               </h2>
 
+              <div className="mb-4 p-3 bg-red-50 rounded-lg">
+                <p className="text-sm text-gray-600">Zona seleccionada:</p>
+                <p className="text-xl font-bold text-red-600">
+                  {zona === "VIP" ? "⭐ VIP" : "🎫 General"}
+                </p>
+              </div>
+
               <img
                 src={evento.imagen}
                 alt={evento.nombre}
@@ -253,9 +272,7 @@ function Checkout() {
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Precio unitario:</span>
-                  <span className="font-semibold">
-                    S/ {evento.precio.toFixed(2)}
-                  </span>
+                  <span className="font-semibold">S/ {precio.toFixed(2)}</span>
                 </div>
                 <div className="border-t pt-2 flex justify-between text-lg font-bold text-gray-800">
                   <span>Total:</span>

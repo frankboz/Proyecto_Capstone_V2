@@ -23,6 +23,12 @@ const compraSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // NUEVO: Zona seleccionada
+  zona: {
+    type: String,
+    enum: ["General", "VIP"],
+    required: true,
+  },
   cantidad: {
     type: Number,
     required: true,
@@ -53,7 +59,7 @@ const compraSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  // Datos de pago (simulado)
+  // Datos de pago
   metodoPago: {
     type: String,
     default: "Tarjeta de Crédito",

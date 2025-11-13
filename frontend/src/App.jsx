@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Home from "./pages/Home";
+import Footer from "./components/Footer";
 import Login from "./pages/Login";
 import CrearEvento from "./pages/CrearEvento";
 import EditarEvento from "./pages/EditarEvento";
@@ -15,7 +16,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 flex flex-col">
         {/* Barra de navegación */}
         <nav className="bg-red-600 text-white shadow-lg">
           <div className="container mx-auto p-4 flex justify-between items-center">
@@ -78,41 +79,45 @@ function App() {
         </nav>
 
         {/* Rutas */}
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/evento/:id" element={<DetalleEvento />} />
+        <main className="flex-grow">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/evento/:id" element={<DetalleEvento />} />
 
-          {/* Rutas de compra */}
-          <Route
-            path="/checkout/:id"
-            element={esUsuario ? <Checkout /> : <Navigate to="/login" />}
-          />
-          <Route
-            path="/confirmacion/:id"
-            element={esUsuario ? <Confirmacion /> : <Navigate to="/login" />}
-          />
+            {/* Rutas de compra */}
+            <Route
+              path="/checkout/:id"
+              element={esUsuario ? <Checkout /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/confirmacion/:id"
+              element={esUsuario ? <Confirmacion /> : <Navigate to="/login" />}
+            />
 
-          {/* Rutas de usuario */}
-          <Route
-            path="/mis-compras"
-            element={esUsuario ? <MisCompras /> : <Navigate to="/login" />}
-          />
+            {/* Rutas de usuario */}
+            <Route
+              path="/mis-compras"
+              element={esUsuario ? <MisCompras /> : <Navigate to="/login" />}
+            />
 
-          {/* Rutas de admin */}
-          <Route
-            path="/admin/eventos"
-            element={esAdmin ? <AdminEventos /> : <Navigate to="/login" />}
-          />
-          <Route
-            path="/admin/crear-evento"
-            element={esAdmin ? <CrearEvento /> : <Navigate to="/login" />}
-          />
-          <Route
-            path="/admin/editar-evento/:id"
-            element={esAdmin ? <EditarEvento /> : <Navigate to="/login" />}
-          />
-        </Routes>
+            {/* Rutas de admin */}
+            <Route
+              path="/admin/eventos"
+              element={esAdmin ? <AdminEventos /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/admin/crear-evento"
+              element={esAdmin ? <CrearEvento /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/admin/editar-evento/:id"
+              element={esAdmin ? <EditarEvento /> : <Navigate to="/login" />}
+            />
+          </Routes>
+        </main>
+
+        <Footer />
       </div>
     </BrowserRouter>
   );
