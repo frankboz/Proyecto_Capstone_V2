@@ -1,10 +1,12 @@
-const express = require("express");
-const router = express.Router();
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const Usuario = require("../models/Usuario");
+// backend/routes/auth.js
+import express from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import Usuario from "../models/Usuario.js";
 
-const JWT_SECRET = "mi_clave_secreta_super_segura_12345";
+const router = express.Router();
+const JWT_SECRET =
+  process.env.JWT_SECRET || "mi_clave_secreta_super_segura_12345";
 
 // REGISTRO de nuevo usuario (solo usuarios normales)
 router.post("/registro", async (req, res) => {
@@ -132,4 +134,4 @@ router.get("/verificar", async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

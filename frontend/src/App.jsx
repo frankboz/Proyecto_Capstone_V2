@@ -10,6 +10,10 @@ import Checkout from "./pages/Checkout";
 import Confirmacion from "./pages/Confirmacion";
 import MisCompras from "./pages/MisCompras";
 import AdminEventos from "./pages/AdminEventos";
+import DashboardAdmin from "./pages/DashboardAdmin";
+import CrearArtista from "./pages/CrearArtista";
+import CalendarioEventos from "./components/CalendarioEventos";
+import ListaArtistas from "./pages/ListaArtistas";
 
 function App() {
   const { usuario, estaAutenticado, esAdmin, esUsuario, logout } = useAuth();
@@ -33,10 +37,20 @@ function App() {
                 Eventos
               </Link>
 
+              <Link to="/calendario" className="hover:text-red-200">
+                Calendario
+              </Link>
+
               {estaAutenticado ? (
                 <>
                   {esAdmin && (
                     <>
+                      <Link
+                        to="/admin/dashboard"
+                        className="hover:text-red-200"
+                      >
+                        Dashboard
+                      </Link>
                       <Link to="/admin/eventos" className="hover:text-red-200">
                         Panel Admin
                       </Link>
@@ -45,6 +59,9 @@ function App() {
                         className="hover:text-red-200"
                       >
                         Crear Evento
+                      </Link>
+                      <Link to="/crear-artista" className="hover:text-red-200">
+                        Crear Artista
                       </Link>
                     </>
                   )}
@@ -84,6 +101,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/evento/:id" element={<DetalleEvento />} />
+            <Route path="/calendario" element={<CalendarioEventos />} />
 
             {/* Rutas de compra */}
             <Route
@@ -103,6 +121,10 @@ function App() {
 
             {/* Rutas de admin */}
             <Route
+              path="/admin/dashboard"
+              element={esAdmin ? <DashboardAdmin /> : <Navigate to="/login" />}
+            />
+            <Route
               path="/admin/eventos"
               element={esAdmin ? <AdminEventos /> : <Navigate to="/login" />}
             />
@@ -113,6 +135,14 @@ function App() {
             <Route
               path="/admin/editar-evento/:id"
               element={esAdmin ? <EditarEvento /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/crear-artista"
+              element={esAdmin ? <CrearArtista /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/admin/artistas"
+              element={esAdmin ? <ListaArtistas /> : <Navigate to="/login" />}
             />
           </Routes>
         </main>

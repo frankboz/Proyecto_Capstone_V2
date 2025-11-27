@@ -1,8 +1,10 @@
-const express = require("express");
+// backend/routes/compras.js
+import express from "express";
+import Compra from "../models/Compra.js";
+import Evento from "../models/Evento.js";
+import { verificarToken } from "../middleware/auth.js";
+
 const router = express.Router();
-const Compra = require("../models/Compra");
-const Evento = require("../models/Evento");
-const { verificarToken } = require("../middleware/auth");
 
 // Obtener todas las compras del usuario logueado
 router.get("/mis-compras", verificarToken, async (req, res) => {
@@ -191,4 +193,4 @@ router.delete("/:id", verificarToken, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

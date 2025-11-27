@@ -1,8 +1,9 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
 
-const JWT_SECRET = "mi_clave_secreta_super_segura_12345";
+const JWT_SECRET =
+  process.env.JWT_SECRET || "mi_clave_secreta_super_segura_12345";
 
-const verificarToken = (req, res, next) => {
+export const verificarToken = (req, res, next) => {
   try {
     const token = req.headers.authorization?.split(" ")[1];
 
@@ -21,16 +22,13 @@ const verificarToken = (req, res, next) => {
 };
 
 // Middleware para verificar que sea administrador
-const verificarAdmin = (req, res, next) => {
+export const verificarAdmin = (req, res, next) => {
+  // Cambiar 'rol' por 'tipo' para que coincida con tu modelo
   if (req.usuario.tipo !== "admin") {
-    return res
-      .status(403)
-      .json({
-        mensaje:
-          "Acceso denegado. Solo administradores pueden realizar esta acción.",
-      });
+    return res.status(403).json({
+      mensaje:
+        "Acceso denegado. Solo administradores pueden realizar esta acción.",
+    });
   }
   next();
 };
-
-module.exports = { verificarToken, verificarAdmin };

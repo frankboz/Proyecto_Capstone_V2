@@ -1,4 +1,5 @@
-const mongoose = require("mongoose");
+// backend/models/Compra.js
+import mongoose from "mongoose";
 
 const compraSchema = new mongoose.Schema({
   usuario: {
@@ -86,4 +87,4 @@ const compraSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model("Compra", compraSchema);
+export default mongoose.model("Compra", compraSchema);

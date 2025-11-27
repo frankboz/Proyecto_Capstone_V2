@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import MapaEscenario from "../components/MapaEscenario";
+import SeccionComentarios from "../components/SeccionComentarios";
 
 function DetalleEvento() {
   const { id } = useParams();
@@ -351,6 +352,9 @@ function DetalleEvento() {
             </button>
           </div>
         )}
+
+        {/* Sección de Comentarios */}
+        <SeccionComentarios eventoId={id} />
       </div>
     </div>
   );

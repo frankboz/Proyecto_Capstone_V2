@@ -1,4 +1,5 @@
-const mongoose = require("mongoose");
+// backend/models/Evento.js
+import mongoose from "mongoose";
 
 const eventoSchema = new mongoose.Schema({
   nombre: {
@@ -65,4 +66,4 @@ const eventoSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model("Evento", eventoSchema);
+export default mongoose.model("Evento", eventoSchema);

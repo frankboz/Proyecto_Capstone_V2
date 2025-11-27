@@ -1,7 +1,9 @@
-const express = require("express");
+// backend/routes/eventos.js
+import express from "express";
+import Evento from "../models/Evento.js";
+import { verificarToken, verificarAdmin } from "../middleware/auth.js";
+
 const router = express.Router();
-const Evento = require("../models/Evento");
-const { verificarToken, verificarAdmin } = require("../middleware/auth");
 
 // Obtener todos los eventos (público)
 router.get("/", async (req, res) => {
@@ -181,4 +183,4 @@ router.get("/admin/todos", verificarToken, verificarAdmin, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;
